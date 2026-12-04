@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+#container {
+  width: 400px;
+  height: 400px;
+  position: relative;
+  background: lightyellow;
+}
+
+#animate {
+  width: 50px;
+  height: 50px;
+  position: absolute;
+  background: red;
+}
+</style>
+</head>
+<body>
+
+<button onclick="start()">Start</button>
+<button onclick="pause()">Pause</button>
+<button onclick="reset()">Reset</button>
+
+<p>
+  <label for="speed">Speed:</label>
+  <input id="speed" type="range" min="50" max="500" value="200">
+</p>
+
+<div id="container">
+  <div id="animate"></div>
+</div>
+
+<script>
+const box = document.getElementById("animate");
+const container = document.getElementById("container");
+const speed = document.getElementById("speed");
+
+let x = 0;
+let y = 0;
+let dx = 1;
+let dy = 0.7;
+let running = false;
+let id;
+let lastTime = null;
+
+function start() {
+  if (running) return;
+  running = true;
+  lastTime = null;
+  id = requestAnimationFrame(move);
+}
+
+function pause() {
+  running = false;
+  cancelAnimationFrame(id);
+}
+
+function reset() {
+  pause();
+  x = 0;
+  y = 0;
+  dx = 1;
+  dy = 0.7;
+  box.style.left = "0px";
+  box.style.top = "0px";
+  box.style.background = "red";
+}
+
+function move(time) {
+  if (!running) return;
+
+  if (lastTime === null) lastTime = time;
+  const dt = Math.min((time - lastTime) / 1000, 0.05);
+  lastTime = time;
+
+  x += dx * speed.value * dt;
+  y += dy * speed.value * dt;
+
+  const maxX = container.clientWidth - box.offsetWidth;
+  const maxY = container.clientHeight - box.offsetHeight;
+
+  if (x > maxX || x < 0) {
+    dx = -dx;
+    x = Math.max(0, Math.min(x, maxX));
+    changeColor();
+  }
+
+  if (y > maxY || y < 0) {
+    dy = -dy;
+    y = Math.max(0, Math.min(y, maxY));
+    changeColor();
+  }
+
+  box.style.left = x + "px";
+  box.style.top = y + "px";
+  id = requestAnimationFrame(move);
+}
+
+function changeColor() {
+  box.style.background = "hsl(" + Math.random() * 360 + ", 80%, 50%)";
+}
+</script>
+
+</body>
+</html>
